@@ -12,17 +12,8 @@ Help loan processors and QC reviewers extract borrower documents, verify them ag
 
 The app is **Lintora File Desk**, a fictional product brand used only in this example (design notes in [docs/DESIGN.md](docs/DESIGN.md)).
 
-A fictional lender, Halvaren Home Lending, has 60 mortgage loan files with 512 borrower documents: loan application summaries, pay stubs, W-2s, bank statements, appraisal summaries, title commitments and closing disclosures. Each PDF lands on a Snowflake stage. A stream on the stage's directory table queues it, and a task runs one procedure that:
-
-1. reads the document with **AI_PARSE_DOCUMENT** (OCR and layout),
-2. names its type with **AI_CLASSIFY**,
-3. pulls the fields for that type with **AI_EXTRACT**, with a confidence score per field and table extraction for bank statement deposits,
-4. checks the documents against the application in SQL with tolerances from a `CREDIT_POLICY` table (income vs pay stub, employer, borrower name, large non-payroll deposits, appraisal age at closing, appraised value, loan amount, property address) and opens a condition for every failure, and
-5. writes a QC narrative per loan with **AI_COMPLETE**.
-
-A processor can also press **Re-extract** on any document in the loan file. In Live mode that calls the `REEXTRACT_DOCUMENT` procedure, which puts the file back on the queue and runs the same procedure, so **AI_PARSE_DOCUMENT**, **AI_CLASSIFY** and **AI_EXTRACT** run again on that file while you watch; the checks, conditions and QC narrative for the loan update with it.
-
-**Cortex Search** indexes each loan's parsed documents and conditions, so a processor can ask questions about one file and get answers with citations. **AI_COMPLETE** also drafts a borrower email for any open condition.
+A fictional lender, Halvaren Home Lending, has 60 mortgage loan files with 512 borrower documents. The app
+reads each document as it lands, checks it against the application, and opens a condition for every failure.
 
 | Screen | What you see |
 | --- | --- |
@@ -31,7 +22,22 @@ A processor can also press **Re-extract** on any document in the loan file. In L
 | QC sampling | Findings by type (12 months of post-closing QC and today's failed checks), the pre-closing sample, an AI QC narrative per loan, and the credit policy tolerances |
 | Ask the file | Questions such as "What's the borrower's verified monthly income?" answered from one loan's documents with numbered citations |
 
-Planted stories on this synthetic data set (details in [data/README.md](data/README.md)): stated income 18% higher than the pay stubs support (LN-260101), an $18,500 unexplained deposit (LN-260102), an appraisal that will be 168 days old at closing against a 120-day policy (LN-260103), and a clean file ready to clear to close (LN-260104). In our run, those three failures were the only failed checks across all 60 loans.
+The synthetic data carries four planted stories (overstated income, an unexplained deposit, a stale
+appraisal, and a clean file); see [data/README.md](data/README.md).
+
+## How it works
+
+- **A document pipeline in Snowflake.** A stream on the stage's directory table queues each PDF, and a task
+  runs `PROCESS_NEW_DOCUMENTS`: `AI_PARSE_DOCUMENT`, `AI_CLASSIFY`, then `AI_EXTRACT` with a confidence
+  score per field. **Re-extract** in the app runs the same procedure for one file.
+- **Checks in SQL, tolerances in a table.** `LOAN_CHECKS` compares the documents with the application using
+  thresholds from `CREDIT_POLICY` and opens a condition for every failure.
+- **AI assists, people decide.** `AI_COMPLETE` writes a QC narrative per loan and drafts borrower requests;
+  Cortex Search answers questions about one loan file with citations.
+- **Split data layer.** Screens read through `lib/loan-data.ts`: bundled responses in Sample mode,
+  `lib/live-data.ts` with bind variables in Live mode.
+
+For the architecture, KPI definitions, and how to adapt the pack with Cortex Code, see [BUILD-GUIDE.md](BUILD-GUIDE.md).
 
 ## Prerequisites
 
@@ -126,9 +132,12 @@ Run `sql/cleanup.sql`. It drops the database (and with it every table, stage, fi
 - "Change the income tolerance rules to match my credit policy and show the affected loans in `LOAN_CHECKS` before and after."
 - "Export QC findings in my investor reporting format."
 
+For the full walkthrough, see [Build it with CoCo](BUILD-GUIDE.md#build-it-with-coco).
+
 ## Project layout
 
 ```text
+BUILD-GUIDE.md       Architecture, KPIs, and how to adapt the pack
 app/                 Next.js screens (pipeline, loan file, QC sampling, ask) and the /api/data route
 components/          Shell (icon rail, work bar), brand mark, Sample/Live switch, staged AI progress, UI kit
 lib/live-data.ts     Live mode: Snowflake queries with bind variables
