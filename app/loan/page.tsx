@@ -86,7 +86,7 @@ function DocViewer({ loanId, doc, docs, onPick, onClose, onReextracted }: { loan
         {docs.map((d) => (
           <button key={d.docId} role="tab" aria-selected={d.docId === doc.docId} onClick={() => onPick(d.docId)}
             className="btn btn-sm shrink-0" style={d.docId === doc.docId ? { background: 'var(--cobalt-soft)', borderColor: 'var(--cobalt)', color: 'var(--cobalt)' } : undefined}>
-            {DOC_TYPE_LABEL[d.docType ?? '']?.replace('Closing disclosure', 'Closing disc.') ?? 'Queued'}<span className="mono text-[10px] opacity-70">{d.docId.slice(4)}</span>
+            {DOC_TYPE_LABEL[d.docType ?? '']?.replace('Closing disclosure', 'Closing disc.') ?? 'Queued'}<span className="mono text-[11px] opacity-70">{d.docId.slice(4)}</span>
           </button>
         ))}
       </div>
@@ -110,13 +110,13 @@ function DocViewer({ loanId, doc, docs, onPick, onClose, onReextracted }: { loan
                 <div key={k} className="rounded-lg px-2.5 py-1.5 border cursor-default transition-colors min-w-0" tabIndex={0}
                   style={{ borderColor: active === k ? 'var(--highlight)' : 'var(--line)', background: active === k ? 'var(--highlight-soft)' : 'var(--surface)' }}
                   onMouseEnter={() => setActive(k)} onMouseLeave={() => setActive(null)} onFocus={() => setActive(k)} onBlur={() => setActive(null)}>
-                  <div className="flex items-center justify-between gap-1"><span className="text-[10.5px] uppercase tracking-wide muted font-semibold truncate">{LABEL(k)}</span><Confidence score={doc.scores[k]} /></div>
+                  <div className="flex items-center justify-between gap-1"><span className="text-[11px] uppercase tracking-wide muted font-semibold truncate">{LABEL(k)}</span><Confidence score={doc.scores[k]} /></div>
                   <div className="text-[13px] mono break-words">{v || '—'}</div>
                 </div>
               ))}
             </div>
           ) : <p className="text-sm muted">Not extracted yet.</p>}
-          {entries.length > 0 && <p className="text-[11px] muted mt-1.5">Hover a field to find it on the page.</p>}
+          {entries.length > 0 && <p className="text-[11px] muted mt-1.5">Hover or focus a field to find it on the page.</p>}
         </div>
         {doc.deposits.length > 0 && (
           <div>
@@ -196,6 +196,7 @@ function LoanView() {
   const [toast, setToast] = useState<string>();
   useEffect(() => { setDocId(params.get('doc')); }, [params]);
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(undefined), 3500); return () => clearTimeout(t); }, [toast]);
+  useEffect(() => { if (!sheet) return; const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setSheet(false); }; window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey); }, [sheet]);
 
   if (loading && !file) return <PageSkeleton label={`Loading ${id}`} />;
   if (error) return <ErrorState title={`Could not load ${id}`} detail={error} onRetry={reload} />;
@@ -242,7 +243,7 @@ function LoanView() {
           {[['Loan amount', usd(L.amount, 0)], ['Appraised value', usd(L.estimatedValue, 0)], ['LTV', ltv === null ? '—' : `${ltv}%`], ['Program', L.program], ['Rate', `${L.rate.toFixed(3)}%`],
             ['Target close', `${L.targetCloseDate}${L.daysToClose !== null ? ` · ${L.daysToClose} d` : ''}`]].map(([k, v]) => (
             <div key={k} className="px-4 py-3 border-r border-b lg:border-b-0 min-w-0" style={{ borderColor: 'var(--line)' }}>
-              <dt className="eyebrow">{k}</dt><dd className="text-[13px] font-semibold mt-0.5 truncate" title={v}>{v}</dd>
+              <dt className="eyebrow">{k}</dt><dd className="text-[13px] font-semibold mt-0.5 break-words">{v}</dd>
             </div>
           ))}
         </dl>
@@ -300,9 +301,9 @@ function LoanView() {
                       <div className="text-[13px] font-semibold">{c.checkName}</div>
                       {c.detail && <div className="text-[11px] muted leading-snug">{c.detail}</div>}
                     </div>
-                    <div className="min-w-0"><div className="text-[10.5px] muted uppercase tracking-wide font-semibold">Application</div><div className="mono text-[13px] break-words">{fmt(c, c.applicationValue)}</div></div>
+                    <div className="min-w-0"><div className="text-[11px] muted uppercase tracking-wide font-semibold">Application</div><div className="mono text-[13px] break-words">{fmt(c, c.applicationValue)}</div></div>
                     <div className="min-w-0">
-                      <div className="text-[10.5px] muted uppercase tracking-wide font-semibold">
+                      <div className="text-[11px] muted uppercase tracking-wide font-semibold">
                         {c.sourceDoc ? <button className="underline underline-offset-2 hover:text-[var(--cobalt)]" onClick={() => show(c.sourceDoc)}>{DOC_TYPE_LABEL[c.sourceType]} · {c.sourceDoc}</button> : DOC_TYPE_LABEL[c.sourceType]}
                       </div>
                       <div className="mono text-[13px] break-words">{fail ? <span className="hl-stroke font-semibold">{fmt(c, c.documentValue)}</span> : fmt(c, c.documentValue)}</div>

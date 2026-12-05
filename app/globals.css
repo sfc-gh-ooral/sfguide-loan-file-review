@@ -88,6 +88,7 @@
 
   .input { height: 34px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 9px; padding: 0 10px; font-size: 13px; min-width: 0; }
   textarea.input { height: auto; padding: 10px; line-height: 1.55; }
+  .input::placeholder { color: var(--muted); opacity: 1; }
 
   .pill { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 2px 8px; font-size: 11px; font-weight: 600;
     white-space: nowrap; max-width: 100%; line-height: 1.5; }
@@ -119,17 +120,19 @@
   .prose-ai li { margin: .15em 0; }
   .prose-ai table { font-size: 12px; border-collapse: collapse; margin: .4em 0 .8em; display: block; overflow-x: auto; max-width: 100%; }
   .prose-ai th, .prose-ai td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; }
-  .prose-ai .cite { font-family: var(--font-mono); font-size: 10.5px; color: var(--ai); background: var(--ai-soft); border-radius: 4px; padding: 0 4px; margin: 0 1px; }
+  .prose-ai .cite { font-family: var(--font-mono); font-size: 11px; color: var(--ai); background: var(--ai-soft); border-radius: 4px; padding: 0 4px; margin: 0 1px; }
 
   .fade-up { animation: fadeUp .18s ease-out backwards; }
   .drawer-in { animation: drawerIn .22s ease-out backwards; }
   .caret::after { content: ""; display: inline-block; width: 7px; height: 1em; margin-left: 2px; vertical-align: -2px; background: var(--ai); animation: blink 1s steps(2) infinite; }
 
-  .rail-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 9px 4px; border-radius: 12px; font-size: 10.5px; font-weight: 600;
+  .rail-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 9px 4px; border-radius: 12px; font-size: 11px; font-weight: 600;
     color: #C9D3F5; text-decoration: none; transition: background .15s, color .15s; }
   .rail-btn:hover { background: rgba(255, 255, 255, .08); color: #fff; }
   .rail-btn[aria-current="page"] { background: #fff; color: #0F1F66; box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .5); }
   .live-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--pass); animation: pulse 1.8s ease-out infinite; }
+  /* Legend labels in ink-2: the series colors are for marks, not text (they fall under 4.5:1 on surface). */
+  .recharts-legend-item-text { color: var(--ink-2) !important; }
   .blueprint { background-image: linear-gradient(color-mix(in srgb, var(--cobalt) 7%, transparent) 1px, transparent 1px),
       linear-gradient(90deg, color-mix(in srgb, var(--cobalt) 7%, transparent) 1px, transparent 1px); background-size: 22px 22px; }
 }

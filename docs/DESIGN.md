@@ -135,3 +135,23 @@ the stage line drawn in SVG, and a highlighter stroke under the key phrase of th
   and UI). Highlighter fills always carry `ink` text, never white.
 - Status is never color alone: every pill has a word and an icon.
 - Focus ring: 2 px cobalt with 2 px offset. Drawer and dialogs trap focus and close on Escape.
+
+## Phones and accessibility (design pass)
+
+- **Stage line on phones:** below `md` the six stations sit in a 3-up grid (two rows) with no track,
+  so every station count is visible without sideways scrolling. The transit-map track and the
+  single 6-up row come back at `md` and up.
+- **Work queue:** stacked rows below `md` (borrower, amount, stage, days to close, flags); the
+  sortable table at `md` and up. Table rows are clickable by mouse, and each row's borrower link is
+  the keyboard path to the same loan.
+- **Loan summary strip:** values wrap rather than truncate, so the program name and target-close
+  days stay readable at 390 px.
+- **Text floor:** nothing functional is smaller than 11 px (rail and tab labels, field labels,
+  document IDs, citation chips). The type scale's 11 px step is the floor, not a suggestion.
+- **Contrast:** input placeholders use `muted` (AA on `surface`). Chart legend labels use `ink-2`;
+  the series colors mark bars and lines only, because sky and teal fall under 4.5:1 as text.
+- **Charts:** the closing-horizon axis shows every bucket label at phone width.
+- **Hints:** extracted fields highlight their value on the parsed page on hover *and* on keyboard
+  focus, and the hint says so.
+- A 404 page (`app/not-found.tsx`) and an app icon (`app/icon.svg`, the logo mark) ship with the
+  app.

@@ -99,7 +99,7 @@ function AskView() {
               return (
                 <li key={i} className="rounded-xl border p-2.5" style={{ borderColor: 'var(--line)' }}>
                   <div className="flex items-center gap-2 text-[12px] font-semibold">
-                    <span className="cite mono text-[10.5px] px-1.5 rounded" style={{ background: 'var(--ai-soft)', color: 'var(--ai)' }}>[{c.id}]</span>
+                    <span className="cite mono text-[11px] px-1.5 rounded" style={{ background: 'var(--ai-soft)', color: 'var(--ai)' }}>[{c.id}]</span>
                     {c.sourceType === 'condition' ? <ListChecks className="w-3.5 h-3.5 muted" /> : <FileText className="w-3.5 h-3.5 muted" />}
                     <span className="truncate">{DOC_TYPE_LABEL[c.sourceType] ?? (c.sourceType === 'condition' ? 'Condition' : c.sourceType)}</span>
                   </div>
