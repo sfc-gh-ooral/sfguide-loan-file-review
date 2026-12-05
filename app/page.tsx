@@ -43,9 +43,9 @@ function StageLine({ p, active, onPick }: { p: Pipeline; active: string; onPick:
         </div>
         <div className="flex gap-1.5 flex-wrap"><PoweredBy>stage + stream + task</PoweredBy><SourceBadge p={p.provenance} /></div>
       </div>
-      <div className="relative overflow-x-auto">
-        <ol className="relative grid grid-cols-6 min-w-[720px] px-4 md:px-6 pt-8 pb-6">
-          <span className="absolute left-[8%] right-[8%] top-[58px] h-[6px] rounded-full" style={{ background: 'linear-gradient(90deg, var(--cobalt), var(--s3))' }} aria-hidden />
+      <div className="relative md:overflow-x-auto">
+        <ol className="relative grid grid-cols-3 md:grid-cols-6 gap-y-6 md:gap-y-0 md:min-w-[720px] px-4 md:px-6 pt-8 pb-6">
+          <span className="hidden md:block absolute left-[8%] right-[8%] top-[58px] h-[6px] rounded-full" style={{ background: 'linear-gradient(90deg, var(--cobalt), var(--s3))' }} aria-hidden />
           {p.byStage.map((s) => {
             const size = 26 + Math.round((s.loans / max) * 22);
             const on = active === s.stage;
@@ -59,7 +59,7 @@ function StageLine({ p, active, onPick }: { p: Pipeline; active: string; onPick:
                   {s.loans}
                 </button>
                 <div className="mt-3 text-[13px] font-semibold leading-tight" style={{ marginTop: 12 + (48 - size) / 2 }}>{s.stage}</div>
-                <div className="mt-1 text-[11px]">
+                <div className="mt-1 text-[11px] [&_.pill]:whitespace-normal">
                   {s.openConditions > 0 ? <Flag tone="wait">{s.openConditions} open conditions</Flag> : <span className="muted">no open conditions</span>}
                 </div>
               </li>
@@ -237,7 +237,7 @@ function PipelineView() {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={horizon} margin={{ left: -18, right: 8, top: 4 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" vertical={false} />
-                <XAxis dataKey="label" tick={{ fontSize: 11, fill: 'var(--muted)' }} axisLine={false} tickLine={false} />
+                <XAxis dataKey="label" interval={0} tick={{ fontSize: 11, fill: 'var(--muted)' }} axisLine={false} tickLine={false} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: 'var(--muted)' }} axisLine={false} tickLine={false} />
                 <Tooltip content={<ChartTip />} cursor={{ fill: 'color-mix(in srgb, var(--cobalt) 6%, transparent)' }} />
                 <Legend wrapperStyle={{ fontSize: 12 }} iconType="circle" />
