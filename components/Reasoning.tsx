@@ -39,7 +39,7 @@ export function Reasoning({ kind, steps: custom }: { kind: ReasoningKind; steps?
         {steps.map((s, i) => {
           const state = i < step ? 'done' : i === step ? 'active' : 'todo';
           return (
-            <li key={s} className="flex items-center gap-2.5 text-[13px] transition-opacity" style={{ opacity: state === 'todo' ? 0.45 : 1 }}>
+            <li key={s} className="flex items-center gap-2.5 text-[13px] transition-opacity" style={{ color: state === 'todo' ? 'var(--muted)' : undefined }}>
               <span className="w-5 h-5 rounded-full grid place-items-center shrink-0 border"
                 style={state === 'done' ? { background: 'var(--ai)', borderColor: 'var(--ai)', color: 'var(--surface)' } : { borderColor: state === 'active' ? 'var(--ai)' : 'var(--line)' }}>
                 {state === 'done' ? <Check className="w-3 h-3" aria-hidden /> : state === 'active' ? <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: 'var(--ai)' }} /> : null}
