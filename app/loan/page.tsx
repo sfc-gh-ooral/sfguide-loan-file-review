@@ -8,6 +8,7 @@ import { AlertOctagon, ArrowUpRight, RefreshCw, Check, CheckCircle2, ChevronRigh
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useDialogKeys } from '@/lib/use-dialog-keys';
 import { Reasoning } from '@/components/Reasoning';
 import { Confidence, ErrorState, Flag, Markdown, PageSkeleton, Panel, PoweredBy, SampleAiBadge, SourceBadge, StatusPill, useStream, usd } from '@/components/ui';
 import { useAsync } from '@/components/useAsync';
@@ -151,7 +152,7 @@ function RequestDialog({ file, cond, onClose, onSent }: { file: LoanFile; cond: 
       .then((d) => { setDraft(d.message); setMsg(d.message); setSample(d.provenance.source === 'mock'); setMs(d.provenance.latencyMs); })
       .catch((e) => setErr(String(e.message)));
   }, [file.loan.loanId, cond.conditionId]);
-  useEffect(() => { const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); }; window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey); }, [onClose]);
+  useDialogKeys(true, onClose);
   const first = file.loan.borrower.split(' ')[0];
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/50" onClick={onClose}>
@@ -196,7 +197,7 @@ function LoanView() {
   const [toast, setToast] = useState<string>();
   useEffect(() => { setDocId(params.get('doc')); }, [params]);
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(undefined), 3500); return () => clearTimeout(t); }, [toast]);
-  useEffect(() => { if (!sheet) return; const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setSheet(false); }; window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey); }, [sheet]);
+  useDialogKeys(sheet, () => setSheet(false));
 
   if (loading && !file) return <PageSkeleton label={`Loading ${id}`} />;
   if (error) return <ErrorState title={`Could not load ${id}`} detail={error} onRetry={reload} />;
@@ -374,7 +375,7 @@ function LoanView() {
           </div>
         </div>
       )}
-      {doc && !sheet && (
+      {doc && (
         <button className="xl:hidden fixed right-4 bottom-[84px] md:bottom-4 z-30 btn btn-primary shadow-lg" onClick={() => setSheet(true)}><FileText className="w-4 h-4" />Documents ({file.docs.length})</button>
       )}
 
