@@ -5,10 +5,11 @@
 import { ClipboardCheck, FileSearch, Info, LayoutDashboard, MessagesSquare, Moon, Search, Sun, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Suspense, useEffect, useState, type ReactNode } from 'react';
 import { LogoMark } from '@/components/Brand';
 import { ModeChip } from '@/components/ModeChip';
 import { HOSTED_EXAMPLE } from '@/lib/hosted';
+import { useDialogKeys } from '@/lib/use-dialog-keys';
 
 const NAV = [
   { href: '/', label: 'Pipeline', icon: LayoutDashboard },
@@ -71,14 +72,7 @@ function JumpBox() {
 export default function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [about, setAbout] = useState(false);
-  const closeRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (!about) return;
-    closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setAbout(false); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [about]);
+  useDialogKeys(about, () => setAbout(false));
   const active = (href: string) => (href === '/' ? pathname === '/' : pathname.replace(/\/$/, '') === href);
 
   return (
@@ -126,7 +120,7 @@ export default function Shell({ children }: { children: ReactNode }) {
           <div role="dialog" aria-modal="true" aria-labelledby="about-title" className="panel fade-up max-w-md w-full p-5" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-3 mb-3">
               <div className="flex items-center gap-3"><LogoMark /><h2 id="about-title" className="text-lg font-semibold">Lintora File Desk</h2></div>
-              <button ref={closeRef} className="btn btn-ghost !px-2" onClick={() => setAbout(false)} aria-label="Close"><X className="w-4 h-4" /></button>
+              <button className="btn btn-ghost !px-2" onClick={() => setAbout(false)} aria-label="Close"><X className="w-4 h-4" /></button>
             </div>
             <p className="text-sm ink-2 mb-2">A Snowflake example for mortgage loan processors and QC reviewers. Borrower documents are parsed, classified and extracted with Cortex AI functions, then checked against the application with SQL tolerance rules.</p>
             <p className="text-sm ink-2 mb-3">All borrowers, lenders and documents are synthetic. This is not a Snowflake product and isn&apos;t supported by Snowflake Support.</p>
